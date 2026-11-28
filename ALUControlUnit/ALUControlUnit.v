@@ -27,6 +27,7 @@ module ALUControlUnit(ALUOp, funct, control_signal);
                 6'b100111: control_signal = 4'b0111; // NOR
                 6'b000000: control_signal = 4'b1000; // SLL
                 6'b000010: control_signal = 4'b1001; // SRL
+                6'b101000: control_signal = 4'b1111; // ABSD custom instruction
                 default: control_signal = 4'b1111;
             endcase
             4'b0011: control_signal = 4'b0011; // ANDi
@@ -34,11 +35,6 @@ module ALUControlUnit(ALUOp, funct, control_signal);
             4'b0101: control_signal = 4'b0110; // XORi
             4'b0110: control_signal = 4'b0101; // SLTi
             4'b0111: control_signal = 4'b0010; // MUL, this is neccessary becasue  SRL and MUL have the same function code
-            4'b1000: control_signal = 4'b1010; // BGEZ
-            4'b1001: control_signal = 4'b1011; // BGTZ
-            4'b1010: control_signal = 4'b1100; // BLEZ
-            4'b1011: control_signal = 4'b1101; // BLTZ
-            4'b1100: control_signal = 4'b1110; // BNE
             default: control_signal = 4'b1111; // Default
         endcase
     end

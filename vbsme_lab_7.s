@@ -637,12 +637,7 @@ sad_col:
     lw      $t6, 0($t9)             # window element
     addi    $t8, $t8, 4             # advance pointers
     addi    $t9, $t9, 4
-    sub     $t7, $t7, $t6           # diff
-    # absolute difference using bit masking
-    slt     $t6, $t7, $zero
-    sub     $t6, $zero, $t6
-    xor     $t7, $t7, $t6
-    sub     $t7, $t7, $t6
+    add     $t7, $t7, $t6           # place holder for custom instruction absd - replace in mem file
     add     $s2, $s2, $t7           # sum += diff
     bne     $t8, $t0, sad_col
 

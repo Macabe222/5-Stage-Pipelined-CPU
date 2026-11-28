@@ -47,46 +47,7 @@ module ALU32Bit(ALUControl, A, B, Shamt, ALUResult, Zero);
             4'b0111: ALUResult = ~(A | B); // Bitwise NOR
             4'b1000: ALUResult = B << Shamt; // Shift left logical
             4'b1001: ALUResult = B >> Shamt; // Shift right logical
-            4'b1010: begin // BGEZ
-                if (A >= 0) begin
-                    ALUResult = 32'd0;
-                end
-                else begin
-                    ALUResult = 32'd1;
-                end
-            end
-            4'b1011: begin // BGTZ
-                if (A > 0) begin
-                    ALUResult = 32'd0;
-                end
-                else begin
-                    ALUResult = 32'd1;
-                end
-            end
-            4'b1100: begin // BLEZ
-                if (A <= 0) begin
-                    ALUResult = 32'd0;
-                end
-                else begin
-                    ALUResult = 32'd1;
-                end
-            end
-            4'b1101: begin // BLTZ
-                if (A < 0) begin
-                    ALUResult = 32'd0;
-                end
-                else begin
-                    ALUResult = 32'd1;
-                end
-            end
-            4'b1110: begin // BNE
-                if (A != B) begin
-                    ALUResult = 32'd0;
-                end
-                else begin
-                    ALUResult = 32'd1;
-                end
-            end
+            4'b1010: ALUResult = (A > B) ? A - B : B - A; //Absolute difference |A - B|
             default: ALUResult = 0;
         endcase
 

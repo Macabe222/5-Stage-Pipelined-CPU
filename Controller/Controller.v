@@ -73,6 +73,10 @@ module Controller(Instruction, RegWrite, ALUSrc, MemToReg, RegDst, ALUOp, MemRea
                         UsesRs = 1'b1;
                         UsesRt = 1'b1;
                     end
+                    6'b101000: begin // absd
+                        UsesRs = 1'b1;
+                        UsesRt = 1'b1;
+                    end
                     default: begin
                         UsesRs = 1'b0;
                         UsesRt = 1'b0;
