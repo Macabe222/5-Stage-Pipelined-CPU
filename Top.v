@@ -11,11 +11,8 @@ module Top(Clk, Reset, out7, en_out);
     output wire [7:0] en_out;
     wire [7:0] en_raw;
     // Preserve the full buses for the implemented waveform. The display uses 16 bits.
-    (* DONT_TOUCH = "yes" *) wire [31:0] PC;
-    (* DONT_TOUCH = "yes" *) wire [31:0] WriteData;
-    (* DONT_TOUCH = "yes" *) wire ClkOut;
-    ClkDiv u0(Clk, Reset, ClkOut);
-    CPU32Bit u1(ClkOut, Reset, V0, V1);
+    (* DONT_TOUCH = "yes" *) wire [31:0] PC, WBPC, WriteData, Sum;
+    CPU32Bit u1(Clk, Reset, V0, V1, PC, WBPC, WriteData, Sum);
     Two4DigitDisplay u2(Clk, V0[15:0], V1[15:0], out7, en_raw);
     assign en_out = en_raw;
 endmodule

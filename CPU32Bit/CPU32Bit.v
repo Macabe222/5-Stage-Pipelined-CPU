@@ -7,7 +7,7 @@
 // Wires together all components neccessary to implement a RISC cpu.
 ////////////////////////////////////////////////////////////////////////////////
 
-module CPU32Bit(Clk, Rst, outV0, outV1);
+module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     input Clk, Rst;
 
     reg ID_BranchCondition, ID_Redirect;
@@ -59,7 +59,7 @@ module CPU32Bit(Clk, Rst, outV0, outV1);
     reg [31:0] EX_Instruction, MEM_Instruction, WB_Instruction;
 
     // Output write data and program counter for display purposes
-    output reg [31:0] outV0, outV1;
+    output reg [31:0] outV0, outV1, outPC, outWBPC, outWriteData, outSum;
 
     //Hazard detection
 
@@ -271,7 +271,14 @@ module CPU32Bit(Clk, Rst, outV0, outV1);
             if (WB_WriteReg == 5'd3) begin
                 outV1 = WB_WriteData;
             end
+            if (WB_WriteReg  == 5'd19) begin
+                outSum = WB_WriteData;
+            end
         end
     end
+
+    assign outPC = Address;
+    assign outWBPC = WB_PCPlusFour - 32'd4;
+    assign outWriteData = WB_WriteData;
 
 endmodule
