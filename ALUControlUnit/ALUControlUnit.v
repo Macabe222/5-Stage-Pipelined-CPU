@@ -27,7 +27,7 @@ module ALUControlUnit(ALUOp, funct, control_signal);
                 6'b100111: control_signal = 4'b0111; // NOR
                 6'b000000: control_signal = 4'b1000; // SLL
                 6'b000010: control_signal = 4'b1001; // SRL
-                6'b101000: control_signal = 4'b1111; // ABSD custom instruction
+                6'b101000: control_signal = 4'b1010; // ABSD custom instruction
                 default: control_signal = 4'b1111;
             endcase
             4'b0011: control_signal = 4'b0011; // ANDi
