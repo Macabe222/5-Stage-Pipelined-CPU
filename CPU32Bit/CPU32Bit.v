@@ -59,7 +59,8 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     reg [31:0] EX_Instruction, MEM_Instruction, WB_Instruction;
 
     // Output write data and program counter for display purposes
-    output reg [31:0] outV0, outV1, outPC, outWBPC, outWriteData, outSum;
+    output reg [31:0] outV0, outV1, outSum;
+    output wire [31:0] outPC, outWBPC, outWriteData;
 
     //Hazard detection
 
@@ -263,6 +264,7 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
         if (Rst) begin
             outV0 = 32'd0;
             outV1 = 32'd0;
+            outSum = 32'd0;
         end
         else if (WB_RegWrite)begin
             if (WB_WriteReg == 5'd2) begin
