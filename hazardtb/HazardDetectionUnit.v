@@ -1,11 +1,11 @@
 `timescale 1ns/1ps
 
-module HazardDetectionUnit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, EX_MemRead, EX_WriteReg, MEM_RegWrite, MEM_WriteReg, UsesRs, UsesRt, Stall);
+module HazardDetectionUnit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, EX_MemRead, EX_WriteReg, MEM_RegWrite, MEM_WriteReg, MEM_CanForwardToID, UsesRs, UsesRt, Stall);
     input [31:0] ID_Instruction;
     input ID_Branch, ID_JumpReg;
     input EX_RegWrite, EX_MemRead;
     input [4:0] EX_WriteReg;
-    input MEM_RegWrite;
+    input MEM_RegWrite, MEM_CanForwardToID;
     input [4:0] MEM_WriteReg;
     input UsesRs, UsesRt;
     output reg Stall;
@@ -21,7 +21,7 @@ module HazardDetectionUnit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, E
     wire MEM_Dep = MEM_RegWrite && (MEM_WriteReg != 5'd0) &&
                    ((UsesRs && rs == MEM_WriteReg) || (UsesRt && rt == MEM_WriteReg));
 
-    // Branches and jr read the register file directly in ID (no forwarding)
+    // Branches and jr need their operands in ID.
     wire ResolvesInID = ID_Branch || ID_JumpReg;
 
     always @(*) begin
@@ -31,8 +31,8 @@ module HazardDetectionUnit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, E
         if (EX_MemRead && EX_Dep)
             Stall = 1'b1;
 
-        // Branch/jr: must wait until the value reaches the register file
-        if (ResolvesInID && (EX_Dep || MEM_Dep))
+        // Branch/jr: wait for EX producers and MEM results that cannot be forwarded.
+        if (ResolvesInID && (EX_Dep || (MEM_Dep && !MEM_CanForwardToID)))
             Stall = 1'b1;
     end
 endmodule
