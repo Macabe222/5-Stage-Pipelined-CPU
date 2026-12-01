@@ -65,6 +65,8 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     //Hazard detection
 
     wire Stall;
+    wire MEM_CanForwardToID;
+    wire [31:0] MEM_IDForwardData, ID_BranchData1, ID_BranchData2;
     reg PCWrite;
     reg IFIDWrite;
 
@@ -123,38 +125,48 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     assign ID_BranchOffset = ID_SignedOffset << 2;
     assign ID_BranchTarget = ID_PCPlusFour + ID_BranchOffset;
 
+    // Only forward registered MEM results to ID, not the data-memory read output.
+    assign MEM_CanForwardToID = (MEM_MemToReg == 2'b01) || (MEM_MemToReg == 2'b10);
+    assign MEM_IDForwardData = (MEM_MemToReg == 2'b10) ? MEM_PCPlusFour : MEM_ALUResult;
+    assign ID_BranchData1 = (MEM_CanForwardToID && MEM_RegWrite && (MEM_WriteReg != 5'd0) &&
+                             ID_UsesRs && (ID_Instruction[25:21] == MEM_WriteReg))
+                            ? MEM_IDForwardData : ID_ReadData1;
+    assign ID_BranchData2 = (MEM_CanForwardToID && MEM_RegWrite && (MEM_WriteReg != 5'd0) &&
+                             ID_UsesRt && (ID_Instruction[20:16] == MEM_WriteReg))
+                            ? MEM_IDForwardData : ID_ReadData2;
+
     always @(*) begin
         ID_BranchCondition = 1'b0;
 
         case (ID_Instruction[31:26])
             6'b000100: begin // beq
-                if (ID_ReadData1 == ID_ReadData2) begin
+                if (ID_BranchData1 == ID_BranchData2) begin
                     ID_BranchCondition = 1'b1;
                 end
             end
             6'b000101: begin // bne
-                if (ID_ReadData1 != ID_ReadData2) begin
+                if (ID_BranchData1 != ID_BranchData2) begin
                     ID_BranchCondition = 1'b1;
                 end
             end
             6'b000110: begin // blez
-                if ($signed(ID_ReadData1) <= 0) begin
+                if ($signed(ID_BranchData1) <= 0) begin
                     ID_BranchCondition = 1'b1;
                 end
             end
             6'b000111: begin // bgtz
-                if ($signed(ID_ReadData1) > 0) begin
+                if ($signed(ID_BranchData1) > 0) begin
                     ID_BranchCondition = 1'b1;
                 end
             end
             6'b000001: begin // bltz or bgez
                 if (ID_Instruction[20:16] == 5'b00000) begin
-                    if ($signed(ID_ReadData1) < 0) begin
+                    if ($signed(ID_BranchData1) < 0) begin
                         ID_BranchCondition = 1'b1;
                     end
                 end
                 if (ID_Instruction[20:16] == 5'b00001) begin
-                    if ($signed(ID_ReadData1) >= 0) begin
+                    if ($signed(ID_BranchData1) >= 0) begin
                         ID_BranchCondition = 1'b1;
                     end
                 end
@@ -174,7 +186,7 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
             if (Stall == 1'b0) begin
                 if (ID_JumpReg == 1'b1) begin // jr
                     ID_Redirect = 1'b1;
-                    ID_RedirectAddress = ID_ReadData1;
+                    ID_RedirectAddress = ID_BranchData1;
                 end else if (ID_Jump == 1'b1) begin // j or jal
                     ID_Redirect = 1'b1;
                     ID_RedirectAddress = JumpAddress;
@@ -218,7 +230,7 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     // Sign extend immediate number
     SignExtension u13(ID_Instruction[15:0], ID_Immediate, ID_ExtOp);
     // Hazard detection
-    HazardDetectionUnit hazard_unit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, EX_MemRead, EX_WriteReg, MEM_RegWrite, MEM_WriteReg, ID_UsesRs, ID_UsesRt, Stall);
+    HazardDetectionUnit hazard_unit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, EX_MemRead, EX_WriteReg, MEM_RegWrite, MEM_WriteReg, MEM_CanForwardToID, ID_UsesRs, ID_UsesRt, Stall);
 
     // Instruction decode -> execute register
     ID_EX u1(
