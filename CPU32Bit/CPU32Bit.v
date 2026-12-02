@@ -67,6 +67,19 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     wire Stall;
     wire MEM_CanForwardToID;
     wire [31:0] MEM_IDForwardData, ID_BranchData1, ID_BranchData2;
+
+    // ---- Branch prediction in IF: jumps always, backward branches predicted taken ----
+    parameter BRANCH_PREDICT = 1;   // set to 0 to measure without prediction
+    wire [5:0]  IF_OpCode       = Instruction[31:26];
+    wire        IF_IsJump   = (IF_OpCode == 6'b000010) || (IF_OpCode == 6'b000011);            // j, jal
+    wire        IF_IsBranch = (IF_OpCode == 6'b000100) || (IF_OpCode == 6'b000101) ||            // beq, bne
+                              (IF_OpCode == 6'b000110) || (IF_OpCode == 6'b000111) ||            // blez, bgtz
+                              ((IF_OpCode == 6'b000001) && (Instruction[20:17] == 4'b0000)); // bltz, bgez
+    wire        IF_PredictTaken    = BRANCH_PREDICT && (IF_IsJump || (IF_IsBranch && Instruction[15]));
+    wire [31:0] IF_BranchTarget = PCPlusFour + {{14{Instruction[15]}}, Instruction[15:0], 2'b00};
+    wire [31:0] IF_JumpTarget   = {PCPlusFour[31:28], Instruction[25:0], 2'b00};
+    wire [31:0] IF_PredictTarget   = IF_IsJump ? IF_JumpTarget : IF_BranchTarget;
+    wire        ID_PredictTaken;   // instruction now in ID was predicted taken in IF
     reg PCWrite;
     reg IFIDWrite;
 
@@ -188,12 +201,17 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
                     ID_Redirect = 1'b1;
                     ID_RedirectAddress = ID_BranchData1;
                 end else if (ID_Jump == 1'b1) begin // j or jal
-                    ID_Redirect = 1'b1;
-                    ID_RedirectAddress = JumpAddress;
-                end else if (ID_Branch == 1'b1) begin
-                    if (ID_BranchCondition == 1'b1) begin
+                    if (ID_PredictTaken == 1'b0) begin   // (only when prediction is off)
                         ID_Redirect = 1'b1;
+                        ID_RedirectAddress = JumpAddress;
+                    end
+                end else if (ID_Branch == 1'b1) begin
+                    if (ID_BranchCondition == 1'b1 && ID_PredictTaken == 1'b0) begin
+                        ID_Redirect = 1'b1;               // taken, IF guessed not-taken
                         ID_RedirectAddress = ID_BranchTarget;
+                    end else if (ID_BranchCondition == 1'b0 && ID_PredictTaken == 1'b1) begin
+                        ID_Redirect = 1'b1;               // not taken, IF guessed taken
+                        ID_RedirectAddress = ID_PCPlusFour;
                     end
                 end
             end
@@ -203,7 +221,9 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     always @(*) begin
         PCInput = PCPlusFour;
         if (ID_Redirect == 1'b1) begin
-            PCInput = ID_RedirectAddress;
+            PCInput = ID_RedirectAddress;     // ID correction always wins
+        end else if (IF_PredictTaken == 1'b1) begin
+            PCInput = IF_PredictTarget;          // follow the prediction
         end
     end
 
@@ -219,7 +239,7 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
     assign JumpAddress = {ID_PCPlusFour[31:28], JumpShifted[27:0]}; // Jump address is the top 4 bits of PC+4 and JumpShifter
 
     // Instruction fethc -> instruction decode register
-    IF_ID u0(PCPlusFour, Instruction, ID_PCPlusFour, ID_Instruction, Clk, Rst, IFIDWrite, ID_Redirect);
+    IF_ID u0(PCPlusFour, Instruction, ID_PCPlusFour, ID_Instruction, Clk, Rst, IFIDWrite, ID_Redirect, IF_PredictTaken, ID_PredictTaken);
 
     // Instruction decode
 

@@ -4,9 +4,10 @@
 // Pipeline register to pass signals and data from the instruction fetch stage to instruction decode stage
 ////////////////////////////////////////////////////////////////////////////////
 
-module IF_ID(PCPlusFour, Instruction, outPCPlusFour, outInstruction, Clk, Reset, WriteEnable, Flush);
+module IF_ID(PCPlusFour, Instruction, outPCPlusFour, outInstruction, Clk, Reset, WriteEnable, Flush, PredTaken, outPredTaken);
     input [31:0] PCPlusFour, Instruction;
-    input Clk, Reset, WriteEnable, Flush;
+    input Clk, Reset, WriteEnable, Flush, PredTaken;
+    output reg outPredTaken;
     output reg [31:0] outPCPlusFour, outInstruction;
 
     // Initialize register contents
@@ -16,17 +17,19 @@ module IF_ID(PCPlusFour, Instruction, outPCPlusFour, outInstruction, Clk, Reset,
         if (Reset == 1) begin
             outPCPlusFour <= 0;
             outInstruction <= 0;
+            outPredTaken <= 0;
         end
         else if (Flush == 1) begin
             outPCPlusFour <= 0;
             outInstruction <= 0;
+            outPredTaken <= 0;
         end
 
         else if (WriteEnable) begin
             outPCPlusFour <= PCPlusFour;
             outInstruction <= Instruction;
+            outPredTaken <= PredTaken;
         end
-        
+
     end
 endmodule
-
