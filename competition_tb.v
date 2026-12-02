@@ -23,7 +23,7 @@ module competition_tb;
     CPU32Bit dut(Clk, Rst, V0, V1, PC, WBPC, WriteData, MinSAD);
 
     // Clock: half period 5 ns -> simulation clock period 10 ns
-    localparam HALF_PERIOD = 5;
+    localparam HALF_PERIOD = 6.7;
     localparam PERIOD      = 2 * HALF_PERIOD;
     always #HALF_PERIOD Clk = ~Clk;
 

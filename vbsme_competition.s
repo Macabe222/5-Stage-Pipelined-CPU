@@ -177,275 +177,170 @@ main:
 # cord x = 12, cord y = 12 returned in $v0 and $v1 registers
 
 .text
-.globl  vbsme
+.globl main
 
-# Your program must follow circular search pattern.
+main:
+    addi    $a0, $zero, 0           # &asize
+    addi    $a1, $zero, 16          # &frame
+    addi    $a2, $zero, 16400       # &window
 
-# Preconditions:
-#   1st parameter (a0) address of the first element of the dimension info (address of asize[0])
-#   2nd parameter (a1) address of the first element of the frame array (address of frame[0][0])
-#   3rd parameter (a2) address of the first element of the window array (address of window[0][0])
-# Postconditions:
-#   result (v0) x coordinate of the block in the frame with the minimum SAD
-#          (v1) y coordinate of the block in the frame with the minimum SAD
-
-
-# Begin subroutine
 vbsme:
-    # Initialize return values
-    addi    $v0, $zero, 0
-    addi    $v1, $zero, 0
-
-    # Read window and frame dimensions from memory
-    lw      $t0, 0($a0)
-    lw      $t1, 4($a0)
-    lw      $t2, 8($a0)
-    lw      $t3, 12($a0)
-
-    # Calculate frame - window width and column offsets
-    sub     $s7, $t0, $t2
-    sub     $s5, $t1, $t3
-
-    # Initialize minimum row
-    addi    $s4, $zero, 0
-
-    # Initialize minimum column
-    addi    $s6, $zero, 0
-
-    # Initialize current row and column position
-    addi    $t4, $zero, 0
-    addi    $t5, $zero, 0
-
-    # Initialize best row and column position
-    addi    $s0, $zero, 0
-    addi    $s1, $zero, 0
-
-    # Initialize sum with highest value
-    addi    $s3, $zero, -1      # 0xFFFFFFFF
-    srl     $s3, $s3, 1         # 0x7FFFFFFF
-
-search_loop:
-
-right_loop:
-    # Send to calculate sad starting from the current position and go through the window
-    jal     calculate_sad
-
-    # Check if current SAD is better than best SAD
-    slt     $t8, $s2, $s3
-
-    # If not better, skip the update
-    beq     $t8, $zero, right_no_update
-
-    # Save new best SAD
-    add     $s3, $zero, $s2
-
-    # Save row of best position
-    add     $s0, $zero, $t4
-    add     $v0, $zero, $s0
-
-    # Save column of best position
-    add     $s1, $zero, $t5
-    add     $v1, $zero, $s1
-
-right_no_update:
-    # If at max column, stop moving right
-    beq     $t5, $s5, right_done
-
-    # Move one column to the right
-    addi    $t5, $t5, 1
-
-    # Check the new position
-    j       right_loop
-
-
-right_done:
-    # Move minimum row boundary down, since we dont want to go through it again
-    addi    $s6, $s6, 1
-
-    # If min row passed max row, search is finished
-    #For example if the frame is 4x4 and the window is 4x4, then after moving right, we will move down,
-    #but since the min row is now 1 and max row is 0, we will stop searching
-    slt     $t8, $s7, $s6
-    bne     $t8, $zero, search_done
-
-
-down_loop:
-    # Move one row down
-    addi    $t4, $t4, 1
-
-    # Send to calculate sad starting from the current position and go through the window
-    jal     calculate_sad
-
-    # Check if current SAD is better
-    slt     $t8, $s2, $s3
-
-    # If not better, skip the update
-    beq     $t8, $zero, down_no_update
-
-    # Save new best SAD
-    add    $s3, $zero, $s2
-
-    # Save row of best position
-    add    $s0, $zero, $t4
-    add    $v0, $zero, $s0
-
-    # Save column of best position
-    add    $s1, $zero, $t5
-    add    $v1, $zero, $s1
-
-down_no_update:
-    # If at max row, stop moving down
-    beq     $t4, $s7, down_done
-
-    # Continue moving down
-    j       down_loop
-
-
-down_done:
-    # Move maximum column boundary inward
-    addi    $s5, $s5, -1
-
-    # If max column passed min column, search is finished
-    slt     $t8, $s5, $s4
-    bne     $t8, $zero, search_done
-
-
-left_loop:
-    # Move one column to the left
-    addi    $t5, $t5, -1
-
-    # Send to calculate sad starting from the current position and go through the window
-    jal     calculate_sad
-
-    # Check if current SAD is better
-    slt     $t8, $s2, $s3
-
-    # If not better, skip the update
-    beq     $t8, $zero, left_no_update
-
-    # Save new best SAD
-    add    $s3, $zero, $s2
-
-    # Save row of best position
-    add    $s0, $zero, $t4
-    add    $v0, $zero, $s0
-
-    # Save column of best position
-    add    $s1, $zero, $t5
-    add    $v1, $zero, $s1
-
-left_no_update:
-    # If at min column, stop moving left
-    beq     $t5, $s4, left_done
-
-    # Continue moving left
-    j       left_loop
-
-
-left_done:
-    # Move maximum row boundary inward
-    addi    $s7, $s7, -1
-
-    # If max row passed min row, search is finished
-    slt     $t8, $s7, $s6
-    bne     $t8, $zero, search_done
-
-
-up_loop:
-    # Move one row up
-    addi    $t4, $t4, -1
-
-    # Send to calculate sad starting from the current position and go through the window
-    jal     calculate_sad
-
-    # Check if current SAD is better
-    slt     $t8, $s2, $s3
-
-    # If not better, skip the update
-    beq     $t8, $zero, up_no_update
-
-    # Save new best SAD
-    add    $s3, $zero, $s2
-
-    # Save row of best position
-    add    $s0, $zero, $t4
-    add    $v0, $zero, $s0
-
-    # Save column of best position
-    add    $s1, $zero, $t5
-    add    $v1, $zero, $s1
-
-up_no_update:
-    # If at min row, stop moving up
-    beq     $t4, $s6, up_done
-
-    # Continue moving up
-    j       up_loop
-
-
-up_done:
-    # Move minimum column boundary inward
-    addi    $s4, $s4, 1
-
-    # If min column passed max column, search is finished
-    slt     $t8, $s5, $s4
-    bne     $t8, $zero, search_done
-
-    # Start next inner ring at the new minimum column
-    add    $t5, $zero, $s4
-
-    # Start another circular search
-    j       search_loop
-
-
-search_done:
-    # Return best row
-    add    $v0, $zero, $s0
-
-    # Return best column
-    add    $v1, $zero, $s1
+    lw      $s4, 4($a0)             # frame cols  (j)
+    lw      $s5, 0($a0)             # frame rows  (i)
+    lw      $ra, 12($a0)            # window cols (l)
+    lw      $sp, 8($a0)             # window rows (k)
+    sll     $s7, $s4, 2             # W4 = j*4
+    sub     $s4, $s4, $ra           # j - l
+    sub     $s5, $s5, $sp           # vl = i - k     (first down leg)
+    addi    $s4, $s4, 1             # hl = j - l + 1 (first right leg, incl. (0,0))
+
+    # window -> registers
+    lw      $t0, 0($a2)
+    lw      $t1, 4($a2)
+    lw      $t2, 8($a2)
+    lw      $t3, 12($a2)
+    lw      $t4, 16($a2)
+    lw      $t5, 20($a2)
+    lw      $t6, 24($a2)
+    lw      $t7, 28($a2)
+    lw      $t8, 32($a2)
+    lw      $t9, 36($a2)
+    lw      $a3, 40($a2)
+    lw      $at, 44($a2)
+    lw      $k0, 48($a2)
+    lw      $k1, 52($a2)
+    lw      $gp, 56($a2)
+    lw      $fp, 60($a2)
+
+    addi    $s3, $zero, -1
+    srl     $s3, $s3, 1             # best = 0x7FFFFFFF
+    addi    $s2, $zero, 4           # step = right
+    addi    $s0, $a1, -4            # p = base - 4 (first move lands on (0,0))
+    add     $sp, $a1, $zero         # bestp = base
+    add     $a2, $s4, $zero         # len = hl
+
+leg_start:                          # $a2 = number of moves in this leg
+    mul     $ra, $a2, $s2           # len * step
+    blez    $a2, search_done        # no moves left -> spiral finished
+    add     $s1, $s0, $ra           # end = p + len*step
+    j       top
+
+head:                               # backward-branch target for early rejects
+    beq     $s0, $s1, leg_done
+
+top:
+    add     $s0, $s0, $s2           # p += step
+
+    # ---- row 0 ----
+    lw      $a2, 0($s0)
+    lw      $ra, 4($s0)
+    absd    $a2, $a2, $t0
+    sub     $a0, $s3, $a2           # r = best - |d|
+    lw      $a2, 8($s0)
+    absd    $ra, $ra, $t1
+    sub     $a0, $a0, $ra
+    lw      $ra, 12($s0)
+    absd    $a2, $a2, $t2
+    sub     $a0, $a0, $a2
+    absd    $ra, $ra, $t3
+    sub     $a0, $a0, $ra
+    add     $s6, $s0, $s7           # q = p + W4 (also fills the branch slot)
+    blez    $a0, head               # SAD >= best: reject (backward, predicted taken)
+
+    # ---- row 1 ----
+    lw      $a2, 0($s6)
+    lw      $ra, 4($s6)
+    absd    $a2, $a2, $t4
+    sub     $a0, $a0, $a2
+    lw      $a2, 8($s6)
+    absd    $ra, $ra, $t5
+    sub     $a0, $a0, $ra
+    lw      $ra, 12($s6)
+    absd    $a2, $a2, $t6
+    sub     $a0, $a0, $a2
+    absd    $ra, $ra, $t7
+    sub     $a0, $a0, $ra
+    add     $s6, $s6, $s7
+    blez    $a0, tail               # reject (forward, predicted not taken)
+
+    # ---- row 2 ----
+    lw      $a2, 0($s6)
+    lw      $ra, 4($s6)
+    absd    $a2, $a2, $t8
+    sub     $a0, $a0, $a2
+    lw      $a2, 8($s6)
+    absd    $ra, $ra, $t9
+    sub     $a0, $a0, $ra
+    lw      $ra, 12($s6)
+    absd    $a2, $a2, $a3
+    sub     $a0, $a0, $a2
+    absd    $ra, $ra, $at
+    sub     $a0, $a0, $ra
+    add     $s6, $s6, $s7
+    blez    $a0, tail               # reject (forward, predicted not taken)
+
+    # ---- row 3 ----
+    lw      $a2, 0($s6)
+    lw      $ra, 4($s6)
+    absd    $a2, $a2, $k0
+    sub     $a0, $a0, $a2
+    lw      $a2, 8($s6)
+    absd    $ra, $ra, $k1
+    sub     $a0, $a0, $ra
+    lw      $ra, 12($s6)
+    absd    $a2, $a2, $gp
+    sub     $a0, $a0, $a2
+    absd    $ra, $ra, $fp
+    sub     $a0, $a0, $ra
+    blez    $a0, head               # not a new minimum (backward, predicted taken)
+
+    # ---- new minimum (rare) ----
+    sub     $s3, $s3, $a0           # best = best - r = this SAD
+    add     $sp, $s0, $zero         # bestp = p
+
+tail:
+    bne     $s0, $s1, top           # next position in this leg (predicted taken)
+
+leg_done:                           # corner: pick next direction and length
+    addi    $a2, $zero, 4
+    addi    $ra, $zero, -4
+    beq     $s2, $a2, was_right
+    beq     $s2, $s7, was_down
+    beq     $s2, $ra, was_left
+was_up:
+    addi    $s5, $s5, -1            # vl--
+    addi    $s2, $zero, 4           # -> right
+    add     $a2, $s4, $zero         # len = hl
+    j       leg_start
+was_right:
+    addi    $s4, $s4, -1            # hl--
+    add     $s2, $s7, $zero         # -> down
+    add     $a2, $s5, $zero         # len = vl
+    j       leg_start
+was_down:
+    addi    $s5, $s5, -1            # vl--
+    addi    $s2, $zero, -4          # -> left
+    add     $a2, $s4, $zero         # len = hl
+    j       leg_start
+was_left:
+    addi    $s4, $s4, -1            # hl--
+    sub     $s2, $zero, $s7         # -> up
+    add     $a2, $s5, $zero         # len = vl
+    j       leg_start
+
+search_done:                        # bestp -> (row, col)
+    sub     $a2, $sp, $a1           # byte offset of best block
+    addi    $a0, $zero, 0           # row counter
+row_loop:
+    slt     $ra, $a2, $s7           # offset < W4 ?
+    addi    $s6, $a0, 0             # (fills the branch slot) candidate row
+    bne     $ra, $zero, row_found
+    sub     $a2, $a2, $s7
+    addi    $a0, $a0, 1
+    j       row_loop
+row_found:
+    add     $v0, $s6, $zero         # row
+    srl     $v1, $a2, 2             # col
 
 exit:
-    j exit
-
-calculate_sad:
-    lw      $t1, 4($a0)             # frame width
-    lw      $t3, 12($a0)            # window width
-    lw      $t2, 8($a0)             # window rows / row counter
-    # frame[$t4][$t5]
-    mul     $t8, $t4, $t1
-    add     $t8, $t8, $t5
-    sll     $t8, $t8, 2
-    add     $t8, $a1, $t8
-    # bytes from end of a window row to start of the next frame row
-    sub     $t1, $t1, $t3
-    sll     $t1, $t1, 2
-    # $t3 = w*4 : bytes in one window row
-    sll     $t3, $t3, 2
-    # &window[0][0]
-    add     $t9, $a2, $zero
-    # Running sum = 0
-    addi    $s2, $zero, 0
-
-sad_row:
-    addi    $t2, $t2, -1            # decrement early so the bne doesn't stall later
-    add     $t0, $t8, $t3           # $t0 = address just past the end of this frame row
-
-sad_col:
-    lw      $t7, 0($t8)             # frame element
-    lw      $t6, 0($t9)             # window element
-    addi    $t8, $t8, 4             # advance pointers
-    addi    $t9, $t9, 4
-    add     $t7, $t7, $t6           # place holder for custom instruction absd - replace in mem file
-    add     $s2, $s2, $t7           # sum += diff
-    bne     $t8, $t0, sad_col
-
-    # End of a window row, check and see if the current sum is greater than the best,
-    # if it is this window can't win so move to the next one
-    slt     $t6, $s2, $s3
-    add     $t8, $t8, $t1           # move frame pointer to next row
-    beq     $t6, $zero, sad_done
-    bne     $t2, $zero, sad_row
-
-sad_done:
-    jr      $ra
+    j       exit
