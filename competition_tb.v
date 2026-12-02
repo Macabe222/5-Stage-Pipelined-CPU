@@ -27,8 +27,8 @@ module competition_tb;
     localparam PERIOD      = 2 * HALF_PERIOD;
     always #HALF_PERIOD Clk = ~Clk;
 
-    // Address of "exit: j exit" (word 80 of competition_instruction_memory.mem)
-    localparam [31:0] EXIT_PC = 32'h00000140;
+    // Address of "exit: j exit" (word 128 of competition_instruction_memory.mem)
+    localparam [31:0] EXIT_PC = 32'h00000200;
 
     // Expected answer
     localparam integer EXP_ROW = 27;

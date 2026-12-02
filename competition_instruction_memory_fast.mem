@@ -1,0 +1,129 @@
+20040000	//	0000	main:         addi    $a0, $zero, 0
+20050010	//	0004	              addi    $a1, $zero, 16
+20064010	//	0008	              addi    $a2, $zero, 16400
+8c940004	//	000c	vbsme:        lw      $s4, 4($a0)
+8c950000	//	0010	              lw      $s5, 0($a0)
+8c9f000c	//	0014	              lw      $ra, 12($a0)
+8c9d0008	//	0018	              lw      $sp, 8($a0)
+0014b880	//	001c	              sll     $s7, $s4, 2
+029fa022	//	0020	              sub     $s4, $s4, $ra
+02bda822	//	0024	              sub     $s5, $s5, $sp
+22940001	//	0028	              addi    $s4, $s4, 1
+8cc80000	//	002c	              lw      $t0, 0($a2)
+8cc90004	//	0030	              lw      $t1, 4($a2)
+8cca0008	//	0034	              lw      $t2, 8($a2)
+8ccb000c	//	0038	              lw      $t3, 12($a2)
+8ccc0010	//	003c	              lw      $t4, 16($a2)
+8ccd0014	//	0040	              lw      $t5, 20($a2)
+8cce0018	//	0044	              lw      $t6, 24($a2)
+8ccf001c	//	0048	              lw      $t7, 28($a2)
+8cd80020	//	004c	              lw      $t8, 32($a2)
+8cd90024	//	0050	              lw      $t9, 36($a2)
+8cc70028	//	0054	              lw      $a3, 40($a2)
+8cc1002c	//	0058	              lw      $at, 44($a2)
+8cda0030	//	005c	              lw      $k0, 48($a2)
+8cdb0034	//	0060	              lw      $k1, 52($a2)
+8cdc0038	//	0064	              lw      $gp, 56($a2)
+8cde003c	//	0068	              lw      $fp, 60($a2)
+2013ffff	//	006c	              addi    $s3, $zero, -1
+00139842	//	0070	              srl     $s3, $s3, 1
+20120004	//	0074	              addi    $s2, $zero, 4
+20b0fffc	//	0078	              addi    $s0, $a1, -4
+00a0e820	//	007c	              add     $sp, $a1, $zero
+02803020	//	0080	              add     $a2, $s4, $zero
+70d2f802	//	0084	leg_start:    mul     $ra, $a2, $s2
+18c00053	//	0088	              blez    $a2, search_done
+021f8820	//	008c	              add     $s1, $s0, $ra
+08000026	//	0090	              j       top
+1211003b	//	0094	head:         beq     $s0, $s1, leg_done
+02128020	//	0098	top:          add     $s0, $s0, $s2
+8e060000	//	009c	              lw      $a2, 0($s0)
+8e1f0004	//	00a0	              lw      $ra, 4($s0)
+00c83028	//	00a4	              absd    $a2, $a2, $t0
+02662022	//	00a8	              sub     $a0, $s3, $a2
+8e060008	//	00ac	              lw      $a2, 8($s0)
+03e9f828	//	00b0	              absd    $ra, $ra, $t1
+009f2022	//	00b4	              sub     $a0, $a0, $ra
+8e1f000c	//	00b8	              lw      $ra, 12($s0)
+00ca3028	//	00bc	              absd    $a2, $a2, $t2
+00862022	//	00c0	              sub     $a0, $a0, $a2
+03ebf828	//	00c4	              absd    $ra, $ra, $t3
+009f2022	//	00c8	              sub     $a0, $a0, $ra
+0217b020	//	00cc	              add     $s6, $s0, $s7
+1880fff0	//	00d0	              blez    $a0, head
+8ec60000	//	00d4	              lw      $a2, 0($s6)
+8edf0004	//	00d8	              lw      $ra, 4($s6)
+00cc3028	//	00dc	              absd    $a2, $a2, $t4
+00862022	//	00e0	              sub     $a0, $a0, $a2
+8ec60008	//	00e4	              lw      $a2, 8($s6)
+03edf828	//	00e8	              absd    $ra, $ra, $t5
+009f2022	//	00ec	              sub     $a0, $a0, $ra
+8edf000c	//	00f0	              lw      $ra, 12($s6)
+00ce3028	//	00f4	              absd    $a2, $a2, $t6
+00862022	//	00f8	              sub     $a0, $a0, $a2
+03eff828	//	00fc	              absd    $ra, $ra, $t7
+009f2022	//	0100	              sub     $a0, $a0, $ra
+02d7b020	//	0104	              add     $s6, $s6, $s7
+1880001d	//	0108	              blez    $a0, tail
+8ec60000	//	010c	              lw      $a2, 0($s6)
+8edf0004	//	0110	              lw      $ra, 4($s6)
+00d83028	//	0114	              absd    $a2, $a2, $t8
+00862022	//	0118	              sub     $a0, $a0, $a2
+8ec60008	//	011c	              lw      $a2, 8($s6)
+03f9f828	//	0120	              absd    $ra, $ra, $t9
+009f2022	//	0124	              sub     $a0, $a0, $ra
+8edf000c	//	0128	              lw      $ra, 12($s6)
+00c73028	//	012c	              absd    $a2, $a2, $a3
+00862022	//	0130	              sub     $a0, $a0, $a2
+03e1f828	//	0134	              absd    $ra, $ra, $at
+009f2022	//	0138	              sub     $a0, $a0, $ra
+02d7b020	//	013c	              add     $s6, $s6, $s7
+1880000f	//	0140	              blez    $a0, tail
+8ec60000	//	0144	              lw      $a2, 0($s6)
+8edf0004	//	0148	              lw      $ra, 4($s6)
+00da3028	//	014c	              absd    $a2, $a2, $k0
+00862022	//	0150	              sub     $a0, $a0, $a2
+8ec60008	//	0154	              lw      $a2, 8($s6)
+03fbf828	//	0158	              absd    $ra, $ra, $k1
+009f2022	//	015c	              sub     $a0, $a0, $ra
+8edf000c	//	0160	              lw      $ra, 12($s6)
+00dc3028	//	0164	              absd    $a2, $a2, $gp
+00862022	//	0168	              sub     $a0, $a0, $a2
+03fef828	//	016c	              absd    $ra, $ra, $fp
+009f2022	//	0170	              sub     $a0, $a0, $ra
+1880ffc7	//	0174	              blez    $a0, head
+02649822	//	0178	              sub     $s3, $s3, $a0
+0200e820	//	017c	              add     $sp, $s0, $zero
+1611ffc5	//	0180	tail:         bne     $s0, $s1, top
+20060004	//	0184	leg_done:     addi    $a2, $zero, 4
+201ffffc	//	0188	              addi    $ra, $zero, -4
+12460006	//	018c	              beq     $s2, $a2, was_right
+12570009	//	0190	              beq     $s2, $s7, was_down
+125f000c	//	0194	              beq     $s2, $ra, was_left
+22b5ffff	//	0198	was_up:       addi    $s5, $s5, -1
+20120004	//	019c	              addi    $s2, $zero, 4
+02803020	//	01a0	              add     $a2, $s4, $zero
+08000021	//	01a4	              j       leg_start
+2294ffff	//	01a8	was_right:    addi    $s4, $s4, -1
+02e09020	//	01ac	              add     $s2, $s7, $zero
+02a03020	//	01b0	              add     $a2, $s5, $zero
+08000021	//	01b4	              j       leg_start
+22b5ffff	//	01b8	was_down:     addi    $s5, $s5, -1
+2012fffc	//	01bc	              addi    $s2, $zero, -4
+02803020	//	01c0	              add     $a2, $s4, $zero
+08000021	//	01c4	              j       leg_start
+2294ffff	//	01c8	was_left:     addi    $s4, $s4, -1
+00179022	//	01cc	              sub     $s2, $zero, $s7
+02a03020	//	01d0	              add     $a2, $s5, $zero
+08000021	//	01d4	              j       leg_start
+03a53022	//	01d8	search_done:  sub     $a2, $sp, $a1
+20040000	//	01dc	              addi    $a0, $zero, 0
+00d7f82a	//	01e0	row_loop:     slt     $ra, $a2, $s7
+20960000	//	01e4	              addi    $s6, $a0, 0
+17e00003	//	01e8	              bne     $ra, $zero, row_found
+00d73022	//	01ec	              sub     $a2, $a2, $s7
+20840001	//	01f0	              addi    $a0, $a0, 1
+08000078	//	01f4	              j       row_loop
+02c01020	//	01f8	row_found:    add     $v0, $s6, $zero
+00061882	//	01fc	              srl     $v1, $a2, 2
+08000080	//	0200	exit:         j       exit
