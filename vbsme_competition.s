@@ -185,14 +185,14 @@ main:
     addi    $a2, $zero, 16400       # &window
 
 vbsme:
-    lw      $s4, 4($a0)             # frame cols  (j)
-    lw      $s5, 0($a0)             # frame rows  (i)
-    lw      $ra, 12($a0)            # window cols (l)
-    lw      $sp, 8($a0)             # window rows (k)
+    lw      $s4, 4($a0)             # frame cols
+    lw      $s5, 0($a0)             # frame rows
+    lw      $ra, 12($a0)            # window cols
+    lw      $sp, 8($a0)             # window rows
     sll     $s7, $s4, 2             # W4 = j*4
     sub     $s4, $s4, $ra           # j - l
-    sub     $s5, $s5, $sp           # vl = i - k     (first down leg)
-    addi    $s4, $s4, 1             # hl = j - l + 1 (first right leg, incl. (0,0))
+    sub     $s5, $s5, $sp           # vl = i - k
+    addi    $s4, $s4, 1             # hl = j - l + 1
 
     # window -> registers
     lw      $t0, 0($a2)
@@ -215,7 +215,7 @@ vbsme:
     addi    $s3, $zero, -1
     srl     $s3, $s3, 1             # best = 0x7FFFFFFF
     addi    $s2, $zero, 4           # step = right
-    addi    $s0, $a1, -4            # p = base - 4 (first move lands on (0,0))
+    addi    $s0, $a1, -4            # p = base - 4
     add     $sp, $a1, $zero         # bestp = base
     add     $a2, $s4, $zero         # len = hl
 
@@ -244,8 +244,8 @@ top:
     sub     $a0, $a0, $a2
     absd    $ra, $ra, $t3
     sub     $a0, $a0, $ra
-    add     $s6, $s0, $s7           # q = p + W4 (also fills the branch slot)
-    blez    $a0, head               # SAD >= best: reject (backward, predicted taken)
+    add     $s6, $s0, $s7           # q = p + W4
+    blez    $a0, head               # SAD >= best: reject
 
     # ---- row 1 ----
     lw      $a2, 0($s6)
@@ -261,7 +261,7 @@ top:
     absd    $ra, $ra, $t7
     sub     $a0, $a0, $ra
     add     $s6, $s6, $s7
-    blez    $a0, tail               # reject (forward, predicted not taken)
+    blez    $a0, tail               # reject
 
     # ---- row 2 ----
     lw      $a2, 0($s6)
@@ -277,7 +277,7 @@ top:
     absd    $ra, $ra, $at
     sub     $a0, $a0, $ra
     add     $s6, $s6, $s7
-    blez    $a0, tail               # reject (forward, predicted not taken)
+    blez    $a0, tail               # reject
 
     # ---- row 3 ----
     lw      $a2, 0($s6)
@@ -292,14 +292,14 @@ top:
     sub     $a0, $a0, $a2
     absd    $ra, $ra, $fp
     sub     $a0, $a0, $ra
-    blez    $a0, head               # not a new minimum (backward, predicted taken)
+    blez    $a0, head               # not a new minimum
 
     # ---- new minimum (rare) ----
     sub     $s3, $s3, $a0           # best = best - r = this SAD
     add     $sp, $s0, $zero         # bestp = p
 
 tail:
-    bne     $s0, $s1, top           # next position in this leg (predicted taken)
+    bne     $s0, $s1, top           # next position in this leg
 
 leg_done:                           # corner: pick next direction and length
     addi    $a2, $zero, 4
@@ -333,7 +333,7 @@ search_done:                        # bestp -> (row, col)
     addi    $a0, $zero, 0           # row counter
 row_loop:
     slt     $ra, $a2, $s7           # offset < W4 ?
-    addi    $s6, $a0, 0             # (fills the branch slot) candidate row
+    addi    $s6, $a0, 0             # candidate row
     bne     $ra, $zero, row_found
     sub     $a2, $a2, $s7
     addi    $a0, $a0, 1
