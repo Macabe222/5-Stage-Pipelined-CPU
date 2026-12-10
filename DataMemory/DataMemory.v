@@ -1,5 +1,9 @@
 `timescale 1ns / 1ps
 
+////////////////////////////////////////////////////////////////////////////////
+// Implements a 8192 word data memory
+////////////////////////////////////////////////////////////////////////////////
+
 module DataMemory(Address, WriteData, Clk, MemWrite, MemRead, MemSize, ReadData);
 
     input [31:0] Address; 	// Input Address
@@ -16,7 +20,7 @@ module DataMemory(Address, WriteData, Clk, MemWrite, MemRead, MemSize, ReadData)
     // Initialize data memory to 0
     integer i;
     initial begin
-        for (i = 0; i < 1024; i = i + 1) begin
+        for (i = 0; i < 8192; i = i + 1) begin
             DataMemory[i] = 32'd0;
         end
         $readmemh("competition_data_memory.mem", DataMemory);

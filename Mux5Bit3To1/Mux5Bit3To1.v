@@ -1,10 +1,7 @@
 `timescale 1ns / 1ps
 
 ////////////////////////////////////////////////////////////////////////////////
-// ECE369 - Computer Architecture
-//
-// Module - Mux32Bit2To1.v
-// Description - Performs signal multiplexing between 3 5-Bit inputs.
+//  Performs signal multiplexing between 3 5-Bit inputs.
 ////////////////////////////////////////////////////////////////////////////////
 
 module Mux5Bit3To1(out, inA, inB, inC, sel);

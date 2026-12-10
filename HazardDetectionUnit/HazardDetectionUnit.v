@@ -1,5 +1,10 @@
 `timescale 1ns/1ps
 
+////////////////////////////////////////////////////////////////////////////////
+// Detects read after write hazards in the instruction decode stage and stalls
+// the pipeline if necessary
+////////////////////////////////////////////////////////////////////////////////
+
 module HazardDetectionUnit(ID_Instruction, ID_Branch, ID_JumpReg, EX_RegWrite, EX_MemRead, EX_WriteReg, MEM_RegWrite, MEM_WriteReg, MEM_CanForwardToID, UsesRs, UsesRt, Stall);
     input [31:0] ID_Instruction;
     input ID_Branch, ID_JumpReg;

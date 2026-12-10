@@ -1,5 +1,10 @@
 `timescale 1ns/1ps
 
+////////////////////////////////////////////////////////////////////////////////
+// Forwards data from the memory and write back stages to the execute stage in
+// order to avoid stalls
+////////////////////////////////////////////////////////////////////////////////
+
 module ForwardingUnit(IDEX_Rt, IDEX_Rs, EXMEM_Rd, MEMWB_Rd, EXMEM_RegWrite, MEMWB_RegWrite, ForwardSrc1, ForwardSrc2);
     input [4:0] IDEX_Rt, IDEX_Rs, EXMEM_Rd, MEMWB_Rd;
     input EXMEM_RegWrite, MEMWB_RegWrite;

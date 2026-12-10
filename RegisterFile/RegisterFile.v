@@ -1,5 +1,11 @@
 `timescale 1ns / 1ps
 
+////////////////////////////////////////////////////////////////////////////////
+// Implements a 32x32 Register file, reads on the rising edge of the clock and
+// passes through data being read and written in the same cycle to avoid write
+// back to instruction decode data hazards
+////////////////////////////////////////////////////////////////////////////////
+
 module RegisterFile(ReadRegister1, ReadRegister2, WriteRegister, WriteData, RegWrite, Clk, ReadData1, ReadData2);
 	// Inputs
     input [4:0] ReadRegister1;

@@ -1,9 +1,6 @@
 `timescale 1ns / 1ps
 ////////////////////////////////////////////////////////////////////////////////
-// ECE369 - Computer Architecture
-//
-// Module - SignExtension.v
-// Description - Sign extension module.
+// Sign extends a 16 bit binary number into a full word
 ////////////////////////////////////////////////////////////////////////////////
 module SignExtension(in, out, ExtOp);
     input ExtOp;

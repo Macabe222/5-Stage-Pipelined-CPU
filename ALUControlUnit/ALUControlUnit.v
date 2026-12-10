@@ -2,7 +2,7 @@
 
 /////////////////////////////////////////////////////////
 // ALU control unit, takes the 4 bit ALUOp from the control
-// unit and the  6 bit function code from the instruction and
+// unit and the 6 bit function code from the instruction and
 // outputs the correct ALU control signal.
 /////////////////////////////////////////////////////////
 
