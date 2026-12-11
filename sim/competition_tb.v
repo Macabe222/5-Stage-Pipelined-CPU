@@ -1,16 +1,12 @@
 `timescale 1ns / 1ps
 ////////////////////////////////////////////////////////////////////////////////
-// Competition testbench: one 64x64 frame / 4x4 window test.
+// 64x64 frame / 4x4 window test.
 //
-// Shows (in the console and in the waveform):
 //   PC          - address being fetched (IF stage)
 //   WBPC        - address of the instruction whose result is WriteData
 //   WriteData   - value being written back to the register file
 //   MinSAD      - current minimum SAD ($s3)
 //   V0, V1      - coordinates of the current minimum SAD (row, col)
-//
-// Cycle count follows the handout:
-//   cycles = time the program reaches "exit: j exit" / simulation clock period
 //
 // Expected result for the competition data: (27, 34), minimum SAD = 14
 ////////////////////////////////////////////////////////////////////////////////
@@ -22,12 +18,12 @@ module competition_tb;
 
     CPU32Bit dut(Clk, Rst, V0, V1, PC, WBPC, WriteData, MinSAD);
 
-    // Clock: half period 5 ns -> simulation clock period 10 ns
+    // Clock: half period 6.7 ns -> simulation clock period 13.4 ns
     localparam HALF_PERIOD = 6.7;
     localparam PERIOD      = 2 * HALF_PERIOD;
     always #HALF_PERIOD Clk = ~Clk;
 
-    // Address of "exit: j exit" (word 128 of competition_instruction_memory.mem)
+    // Address of "exit: j exit" (word 128 of competition_instruction_memory_fast.mem)
     localparam [31:0] EXIT_PC = 32'h00000200;
 
     // Expected answer
@@ -41,7 +37,7 @@ module competition_tb;
     reg [31:0] lastSAD = 32'hFFFFFFFF, lastV0 = 32'hFFFFFFFF, lastV1 = 32'hFFFFFFFF;
     reg done = 1'b0;
 
-    // Hold reset briefly (post-implementation sims also need > 100 ns for global reset)
+    // Hold reset briefly
     initial begin
         $display("---- competition simulation started ----");
         #(11 * PERIOD) Rst = 1'b0;
