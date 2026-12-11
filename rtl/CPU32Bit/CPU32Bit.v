@@ -291,19 +291,19 @@ module CPU32Bit(Clk, Rst, outV0, outV1, outPC, outWBPC, outWriteData, outSum);
 
     always @(posedge Clk or posedge Rst) begin
         if (Rst) begin
-            outV0 = 32'd0;
-            outV1 = 32'd0;
-            outSum = 32'd0;
+            outV0 <= 32'd0;
+            outV1 <= 32'd0;
+            outSum <= 32'd0;
         end
         else if (WB_RegWrite)begin
             if (WB_WriteReg == 5'd2) begin
-                outV0 = WB_WriteData;
+                outV0 <= WB_WriteData;
             end
             if (WB_WriteReg == 5'd3) begin
-                outV1 = WB_WriteData;
+                outV1 <= WB_WriteData;
             end
             if (WB_WriteReg  == 5'd19) begin
-                outSum = WB_WriteData;
+                outSum <= WB_WriteData;
             end
         end
     end
